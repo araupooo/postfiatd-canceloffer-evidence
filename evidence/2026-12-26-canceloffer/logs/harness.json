@@ -1,0 +1,299 @@
+{
+  "cases": [
+    {
+      "case": "format_required_fields_present",
+      "detail": "sfOfferSequence plus common required fields present: format ok",
+      "pass": true
+    },
+    {
+      "case": "format_missing_offer_sequence_rejected",
+      "detail": "sfOfferSequence absent: construction rejects, no TER",
+      "pass": true
+    },
+    {
+      "case": "format_missing_common_required_rejected",
+      "detail": "sfAccount or sfFee absent: construction rejects, no TER",
+      "pass": true
+    },
+    {
+      "case": "format_optional_fields_absent_ok",
+      "detail": "every common optional field absent: format ok",
+      "pass": true
+    },
+    {
+      "case": "gate_no_amendment_never_disabled",
+      "detail": "amendment uint256{} maps to no feature: gate passes regardless of enabled state",
+      "pass": true
+    },
+    {
+      "case": "gate_check_extra_features_base_true",
+      "detail": "no checkExtraFeatures override: base returns true, no second gate",
+      "pass": true
+    },
+    {
+      "case": "flags_zero_pass_base_mask",
+      "detail": "flags=0 passes the base tfUniversalMask check",
+      "pass": true
+    },
+    {
+      "case": "flags_canonical_sig_pass",
+      "detail": "tfFullyCanonicalSig alone passes the base mask check",
+      "pass": true
+    },
+    {
+      "case": "flags_universal_both_pass_with_batch",
+      "detail": "both universal bits pass when featureBatch is enabled",
+      "pass": true
+    },
+    {
+      "case": "flags_inner_batch_without_batch_feature_invalid",
+      "detail": "tfInnerBatchTxn with featureBatch off -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "flags_low_bit_invalid",
+      "detail": "flags=0x00000001 and 0xFFFFFFFF -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "flags_nonuniversal_high_bit_invalid",
+      "detail": "flags=0x20000000 (just below the universal bits) -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "preflight_offer_sequence_zero_bad_sequence",
+      "detail": "sfOfferSequence=0 is falsy as a uint32 value -> temBAD_SEQUENCE",
+      "pass": true
+    },
+    {
+      "case": "preflight_offer_sequence_one_passes",
+      "detail": "sfOfferSequence=1 passes own preflight",
+      "pass": true
+    },
+    {
+      "case": "preflight_offer_sequence_max_passes",
+      "detail": "sfOfferSequence=4294967295 passes own preflight; the bound is a preclaim matter",
+      "pass": true
+    },
+    {
+      "case": "preflight_reads_no_ledger_state",
+      "detail": "own preflight outcome depends only on the value: same result for every nonzero value",
+      "pass": true
+    },
+    {
+      "case": "preclaim_no_account_ter_no_account",
+      "detail": "account entry absent -> terNO_ACCOUNT",
+      "pass": true
+    },
+    {
+      "case": "preclaim_no_account_precedes_sequence_bound",
+      "detail": "absent account plus future offer sequence -> terNO_ACCOUNT, bound not reached",
+      "pass": true
+    },
+    {
+      "case": "preclaim_offer_sequence_equal_account_sequence_rejected",
+      "detail": "account sequence 10, offer sequence 10: <= fires -> temBAD_SEQUENCE",
+      "pass": true
+    },
+    {
+      "case": "preclaim_offer_sequence_one_above_rejected",
+      "detail": "account sequence 10, offer sequence 11 -> temBAD_SEQUENCE",
+      "pass": true
+    },
+    {
+      "case": "preclaim_offer_sequence_far_future_rejected",
+      "detail": "account sequence 10, offer sequence 4294967295 -> temBAD_SEQUENCE",
+      "pass": true
+    },
+    {
+      "case": "preclaim_offer_sequence_one_below_passes",
+      "detail": "account sequence 10, offer sequence 9 passes (strict bound, edge inclusive below)",
+      "pass": true
+    },
+    {
+      "case": "preclaim_smallest_passing_pair",
+      "detail": "account sequence 2, offer sequence 1 passes; account sequence 1, offer sequence 1 is rejected",
+      "pass": true
+    },
+    {
+      "case": "preclaim_zero_offer_sequence_passes_preclaim_alone",
+      "detail": "preclaim alone: account sequence 10, offer sequence 0 passes; only own preflight rejects 0",
+      "pass": true
+    },
+    {
+      "case": "preclaim_zero_account_zero_offer_rejected",
+      "detail": "account sequence 0, offer sequence 0: equal -> temBAD_SEQUENCE",
+      "pass": true
+    },
+    {
+      "case": "preclaim_max_account_sequence_bounds",
+      "detail": "account sequence 4294967295: offer 4294967294 passes, offer 4294967295 rejected",
+      "pass": true
+    },
+    {
+      "case": "preclaim_past_nonexistent_sequence_passes",
+      "detail": "a past sequence with no stored offer passes preclaim; existence is not checked here",
+      "pass": true
+    },
+    {
+      "case": "apply_absent_offer_success_no_effects",
+      "detail": "no stored offer at (account, sequence): tesSUCCESS with no effects",
+      "pass": true
+    },
+    {
+      "case": "apply_absent_offer_repeat_success",
+      "detail": "cancelling the same absent sequence twice: tesSUCCESS both times, no effects",
+      "pass": true
+    },
+    {
+      "case": "apply_other_account_same_sequence_untouched",
+      "detail": "offer stored under another account at the same sequence: tesSUCCESS, no effects, entry untouched",
+      "pass": true
+    },
+    {
+      "case": "apply_own_absent_other_sequence_untouched",
+      "detail": "own offer at a different sequence is not peeked: tesSUCCESS, no effects",
+      "pass": true
+    },
+    {
+      "case": "apply_no_account_tef_internal",
+      "detail": "account entry absent in doApply -> tefINTERNAL",
+      "pass": true
+    },
+    {
+      "case": "apply_no_account_precedes_offer_peek",
+      "detail": "absent account masks a stored offer: tefINTERNAL, no deletion effects",
+      "pass": true
+    },
+    {
+      "case": "apply_present_offer_deleted_effects_order",
+      "detail": "present offer: owner dir, book dir, owner count -1, erase, in that order; tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "delete_null_offer_success_no_effects",
+      "detail": "offerDelete on a null entry: tesSUCCESS, no effects, owner count unchanged",
+      "pass": true
+    },
+    {
+      "case": "delete_owner_dir_failure_tef_bad_ledger",
+      "detail": "owner directory removal fails first -> tefBAD_LEDGER, no effects recorded",
+      "pass": true
+    },
+    {
+      "case": "delete_book_dir_failure_after_owner_removed",
+      "detail": "book directory removal fails after owner directory removal -> tefBAD_LEDGER with the owner effect kept",
+      "pass": true
+    },
+    {
+      "case": "delete_no_additional_books_skips_loop",
+      "detail": "sfAdditionalBooks absent: no additional-book effects",
+      "pass": true
+    },
+    {
+      "case": "delete_one_additional_book_removed",
+      "detail": "one additional book: removed after the main book directory, before owner count",
+      "pass": true
+    },
+    {
+      "case": "delete_two_additional_books_in_order",
+      "detail": "two additional books removed in array order",
+      "pass": true
+    },
+    {
+      "case": "delete_additional_book_first_failure",
+      "detail": "first additional book removal fails -> tefBAD_LEDGER after owner and main book effects",
+      "pass": true
+    },
+    {
+      "case": "delete_additional_book_second_failure",
+      "detail": "second additional book removal fails -> tefBAD_LEDGER with the first additional effect kept",
+      "pass": true
+    },
+    {
+      "case": "delete_owner_count_decremented_by_one",
+      "detail": "owner count 3 -> 2 on a successful deletion, exactly -1",
+      "pass": true
+    },
+    {
+      "case": "delete_owner_account_absent_count_noop_still_erases",
+      "detail": "owner account entry absent at adjust time: count adjustment is a no-op, erase still happens, tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "delete_erase_is_last_effect",
+      "detail": "erase is the final effect on every successful deletion path",
+      "pass": true
+    },
+    {
+      "case": "delete_failure_paths_never_erase_or_decrement",
+      "detail": "every tefBAD_LEDGER path: no erase effect and owner count unchanged",
+      "pass": true
+    },
+    {
+      "case": "apply_present_offer_no_transfer_effect",
+      "detail": "no effect transfers value, pays, or credits any account",
+      "pass": true
+    },
+    {
+      "case": "flow_format_rejected_precedes_flags_and_preflight",
+      "detail": "missing sfOfferSequence plus invalid flag: format_rejected, nothing else reached",
+      "pass": true
+    },
+    {
+      "case": "flow_invalid_flag_precedes_own_preflight_zero",
+      "detail": "invalid flag plus offer sequence 0 -> temINVALID_FLAG, own preflight not reached",
+      "pass": true
+    },
+    {
+      "case": "flow_inner_batch_without_feature_precedes_zero",
+      "detail": "tfInnerBatchTxn without featureBatch plus offer sequence 0 -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "flow_own_preflight_zero_precedes_preclaim",
+      "detail": "offer sequence 0 plus absent account -> temBAD_SEQUENCE from preflight, preclaim not reached",
+      "pass": true
+    },
+    {
+      "case": "flow_generic_preclaim_failure_passthrough",
+      "detail": "a generic preclaim failure propagates before the transactor's preclaim and doApply",
+      "pass": true
+    },
+    {
+      "case": "flow_preclaim_future_sequence_blocks_delete",
+      "detail": "future offer sequence with a stored offer at that sequence: temBAD_SEQUENCE, no deletion",
+      "pass": true
+    },
+    {
+      "case": "flow_no_account_blocks_delete",
+      "detail": "absent account with a stored offer: terNO_ACCOUNT from preclaim, doApply not reached",
+      "pass": true
+    },
+    {
+      "case": "flow_full_success_deletes_own_offer",
+      "detail": "valid format, flags, sequence bound, stored own offer: tesSUCCESS with the deletion effects",
+      "pass": true
+    },
+    {
+      "case": "flow_full_absent_offer_success_no_effects",
+      "detail": "fully valid transaction naming a past absent sequence: tesSUCCESS, no effects",
+      "pass": true
+    },
+    {
+      "case": "flow_other_account_offer_never_deleted",
+      "detail": "fully valid transaction: another account's offer at the same sequence is never deleted",
+      "pass": true
+    },
+    {
+      "case": "never_creates_offer_or_account",
+      "detail": "no modelled effect creates an offer or an account",
+      "pass": true
+    }
+  ],
+  "digest": "15df8add74e2b49cda8a791ca8433f1fe7698d93f40147d33fb522540983cb87",
+  "overall_pass": true,
+  "passed": 58,
+  "pin": "0085a1ff885d6a446369cf73a4430f75af22be55",
+  "total": 58
+}
